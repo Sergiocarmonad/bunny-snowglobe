@@ -89,6 +89,78 @@ loader.load(
 
         scene.add(snowglobe);
 
+        // ======================================
+        // 6.1 MAPA DE ROUGHNESS DEL CONEJO
+        // ======================================
+
+        const textureLoader = new THREE.TextureLoader();
+
+        const roughnessTexture = textureLoader.load(
+            '/textures/bunny_roughness.png'
+        );
+
+        roughnessTexture.colorSpace = THREE.NoColorSpace;
+
+        // Identificar todos los materiales
+        snowglobe.traverse((object) => {
+
+            if (!object.isMesh) return;
+
+            const materials = Array.isArray(object.material)
+                ? object.material
+                : [object.material];
+
+            materials.forEach((material) => {
+
+                console.log(
+                    'Objeto:',
+                    object.name,
+                    '| Material:',
+                    material.name
+                );
+
+            });
+
+        });
+
+        // ======================================
+        // 6.2 ASIGNAR ROUGHNESS
+        // ======================================
+
+        // IMPORTANTE:
+        // Sustituir este nombre por el nombre real
+        // del material del conejo cuando lo identifiquemos.
+
+        // ======================================
+// 6.2 ASIGNAR ROUGHNESS AL CONEJO
+// ======================================
+
+snowglobe.traverse((object) => {
+
+    if (object.name === 'Bunny') {
+
+        console.log('Conejo encontrado:', object.name);
+
+        const materials = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
+
+        materials.forEach((material) => {
+
+            material.roughnessMap = roughnessTexture;
+material.roughness = 1;
+material.metalness = 0;
+material.envMapIntensity = 0;
+material.needsUpdate = true;
+
+            console.log('Roughness aplicado a:', material.name);
+
+        });
+
+    }
+
+});
+
         // Calcular dimensiones originales
         const box = new THREE.Box3().setFromObject(snowglobe);
 
@@ -170,7 +242,6 @@ loader.load(
 
         } else {
 
-            // Posición aproximada si no encontramos el vidrio
             snowCenter.set(
                 0,
                 size.y * 0.15,
@@ -183,7 +254,6 @@ loader.load(
 
         }
 
-        // Evitar un radio inválido
         if (snowRadius <= 0) {
             snowRadius = maxDimension * 0.20;
         }
@@ -195,7 +265,6 @@ loader.load(
         snowSpeeds = new Float32Array(snowCount);
         snowDrifts = new Float32Array(snowCount);
 
-        // Distribuir copos dentro de una esfera
         for (let i = 0; i < snowCount; i++) {
 
             const i3 = i * 3;
@@ -243,7 +312,6 @@ loader.load(
 
         snow.frustumCulled = false;
 
-        // La nieve está en coordenadas de escena
         scene.add(snow);
 
         console.log('Nieve creada:', snowCount, 'copos');
@@ -292,7 +360,6 @@ loader.load(
             spotLight.target = target;
             scene.add(spotLight);
 
-            // Bombilla visible
             const bulbMaterial = new THREE.MeshBasicMaterial({
                 color: 0xffbd70,
                 toneMapped: false
@@ -393,7 +460,6 @@ function animate() {
                 positions[i3 + 1] =
                     snowCenter.y + snowRadius;
 
-                // Nueva posición aleatoria dentro del disco
                 const angle = Math.random() * Math.PI * 2;
                 const radius = Math.sqrt(Math.random()) * snowRadius;
 
@@ -435,5 +501,39 @@ window.addEventListener('resize', () => {
     renderer.setPixelRatio(
         Math.min(window.devicePixelRatio, 2)
     );
+
+});
+
+// ==========================================
+// 13. INTERFAZ DE LA EXPERIENCIA
+// ==========================================
+
+const intro = document.getElementById('intro');
+const letter = document.getElementById('letter');
+
+const openGiftButton = document.getElementById('open-gift');
+const openLetterButton = document.getElementById('open-letter');
+const closeLetterButton = document.getElementById('close-letter');
+
+// Abrir la snow globe
+openGiftButton.addEventListener('click', () => {
+
+    document.body.classList.add('gift-open');
+
+    intro.classList.add('hidden');
+
+});
+
+// Mostrar la dedicatoria
+openLetterButton.addEventListener('click', () => {
+
+    letter.classList.remove('hidden');
+
+});
+
+// Volver a la snow globe
+closeLetterButton.addEventListener('click', () => {
+
+    letter.classList.add('hidden');
 
 });
